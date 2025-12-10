@@ -19,7 +19,7 @@ def get_all(
 def create(
     payload: CourseCreate,
     db: Session = Depends(get_db),
-) -> CourserRead:
+) -> CourseRead:
     course = Course(
         title=payload.title,
         description=payload.description,
@@ -32,37 +32,37 @@ def create(
     return course
 
 
-@router.get("/{id}", response_model=UserRead)
+@router.get("/{id}", response_model=CourseRead)
 def get_by_id(
     id: int,
     db: Session = Depends(get_db),
-) -> UserRead:
-    user = db.query(User).get(id)
+) -> CourseRead:
+    course = db.query(Course).get(id)
 
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
 
-    return user
+    return course
 
 
-@router.patch("/{id}", response_model=UserRead)
+@router.patch("/{id}", response_model=CourseRead)
 def update(
     id: int,
-    payload: UserUpdate,
+    payload: CourseUpdate,
     db: Session = Depends(get_db),
-) -> UserRead:
-    user = db.query(User).get(id)
+) -> CourseRead:
+    course = db.query(Course).get(id)
 
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
 
     for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(user, field, value)
+        setattr(course, field, value)
 
     db.commit()
-    db.refresh(user)
+    db.refresh(course)
 
-    return user
+    return course
 
 
 @router.delete("/{id}")
@@ -70,12 +70,12 @@ def delete(
     id: int,
     db: Session = Depends(get_db),
 ) -> dict:
-    user = db.query(User).get(id)
+    course = db.query(Course).get(id)
 
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
 
-    db.delete(user)
+    db.delete(course)
     db.commit()
 
-    return {"detail": "User deleted"}
+    return {"detail": "Course deleted"}
